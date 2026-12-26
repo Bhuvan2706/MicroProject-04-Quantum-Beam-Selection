@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+dimod
+dwave-samplers
+qiskit>=2.1
+pytest
