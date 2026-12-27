@@ -27,6 +27,7 @@ The selection is a binary optimisation problem. The same problem is solved by fi
 - Simulated annealing and tabu search (D-Wave Ocean)
 - QUBO-to-Ising conversion and QAOA in Qiskit
 - Transpilation cost on all-to-all and heavy-hex layouts
+- Penalty weight test that explains the QAOA result
 - Dose maps and dose-volume histograms
 - Automatic saving of all figures
 - Automated unit testing with pytest
@@ -166,6 +167,7 @@ The images are saved to `results/optimal_plan.png` and `results/qaoa_results.png
 ```text
 MicroProject-04-Quantum-Beam-Selection/
 ├── main.py
+├── penalty_sweep.py
 ├── README.md
 ├── requirements.txt
 ├── LICENSE
@@ -188,6 +190,8 @@ MicroProject-04-Quantum-Beam-Selection/
 ```
 
 **main.py:** Collects user inputs, runs the classical and QAOA studies, prints the results and saves the figures.
+
+**penalty_sweep.py:** Repeats the depth-3 QAOA study with smaller penalty weights.
 
 **src/phantom.py:** Builds the 2D phantom and calculates the dose each beam delivers to every voxel.
 
@@ -305,6 +309,39 @@ Runtimes depend on the machine.
 - The approximation ratio of 0.99 looks excellent only because infeasible bitstrings carry very large penalty energies.
 - With 4,096 shots over 1,024 bitstrings, the samples include nearly every plan, so the best sampled plan is optimal at every depth. The probabilities are the meaningful measure.
 - The penalty couples every pair of qubits, so compiling for a heavy-hex layout roughly doubles the number of CZ gates.
+
+### Penalty Weight Test
+
+At the safe penalty weight, QAOA finds the optimal plan among feasible plans no more often than random guessing. This test checks whether the size of the penalty is the reason. It repeats the QAOA study (10 beams, select 3, depth p = 3) and changes only the penalty weight:
+
+```bash
+python penalty_sweep.py
+```
+
+| Penalty Weight | Fraction of Safe Value | Highest Infeasible Energy | P(feasible plan) | P(optimal plan) Among Feasible Samples |
+|---:|---:|---:|---:|---:|
+| 4.0619 | 1 | 209.0 | 0.718 | 0.0176 |
+| 0.4062 | 0.1 | 29.9 | 0.494 | 0.0239 |
+| 0.0406 | 0.01 | 12.0 | 0.445 | 0.0654 |
+
+**Random feasible guess, P(optimal plan):** 0.0167  
+**Objective range of feasible plans:** 0.08 to 2.09
+
+The approximation ratio of the same runs, against two random baselines:
+
+| Penalty Weight | QAOA | Random Bitstring | Random Feasible Plan |
+|---:|---:|---:|---:|
+| 4.0619 | 0.991 | 0.864 | 0.998 |
+| 0.4062 | 0.980 | 0.844 | 0.985 |
+| 0.0406 | 0.984 | 0.808 | 0.962 |
+
+- The safe penalty hides the objective. Infeasible plans cost up to 209.0, while all feasible plans lie between 0.08 and 2.09, so QAOA learns the constraint but hardly separates good plans from bad ones.
+- With a penalty 100 times smaller, the optimal plan's share of feasible samples rises from 0.0176 to 0.0654, about four times the random value.
+- The price is fewer feasible plans: 0.445 instead of 0.718.
+- The lowest-energy selection is still feasible at all three weights, but only the safe weight guarantees this for every problem.
+- A high approximation ratio is weak evidence here. At the safe weight, a random feasible plan scores higher on average (0.998) than QAOA (0.991).
+
+The test covers one problem instance with a fixed random seed. Values can differ slightly from the depth-3 row above, because the optimiser may stop at slightly different angles on another machine.
 
 ## Automated Testing
 
