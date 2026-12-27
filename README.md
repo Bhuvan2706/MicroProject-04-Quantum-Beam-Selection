@@ -38,7 +38,7 @@ The selection is a binary optimisation problem. The same problem is solved by fi
 For a voxel at lateral distance $\ell$ from a beam's central axis and depth $s$ inside the body, the beam delivers
 
 $$
-D_{v,i} = \frac{1}{2}\left[1 - \mathrm{erf}\left(\frac{\ell - w}{\sqrt{2}\,\sigma}\right)\right] e^{-\mu s}
+D_{v,i} = \frac{1}{2}\left[1 - \mathrm{erf}\left(\frac{\ell - w}{\sqrt{2} \sigma}\right)\right] e^{-\mu s}
 $$
 
 where $w$ is the field half-width (target radius plus margin), $\sigma$ is the penumbra width and $\mu$ is the attenuation coefficient. Each beam is normalised so that its mean target dose is 1.
@@ -82,7 +82,7 @@ $$
 Using $x_i^2 = x_i$ for binary variables gives the standard QUBO form:
 
 $$
-E(x) = \sum_i a_i x_i + \sum_{i<j} b_{ij} x_i x_j + \mathrm{offset}
+E(x) = \sum_i a_i x_i + \sum_{i \lt j} b_{ij} x_i x_j + \mathrm{offset}
 $$
 
 $$
@@ -110,7 +110,7 @@ $$
 With binary $x$, these force $y_{ij} = x_i x_j$ for either sign of $Q_{ij}$. The cardinality constraint is enforced exactly, without a penalty:
 
 $$
-\min \sum_i (Q_{ii} + c_i) x_i + \sum_{i<j} 2 Q_{ij} y_{ij} \qquad \text{subject to} \qquad \sum_i x_i = k
+\min \sum_i (Q_{ii} + c_i) x_i + \sum_{i \lt j} 2 Q_{ij} y_{ij} \qquad \text{subject to} \qquad \sum_i x_i = k
 $$
 
 ### 7. Ising Hamiltonian
@@ -118,7 +118,7 @@ $$
 Substituting $x_i = (1 - z_i)/2$ turns the QUBO into an Ising Hamiltonian:
 
 $$
-H = \sum_i h_i Z_i + \sum_{i<j} J_{ij} Z_i Z_j, \qquad h_i = -\frac{a_i}{2} - \sum_{j \neq i} \frac{b_{ij}}{4}, \qquad J_{ij} = \frac{b_{ij}}{4}
+H = \sum_i h_i Z_i + \sum_{i \lt j} J_{ij} Z_i Z_j, \qquad h_i = -\frac{a_i}{2} - \sum_{j \neq i} \frac{b_{ij}}{4}, \qquad J_{ij} = \frac{b_{ij}}{4}
 $$
 
 ### 8. Quantum Approximate Optimization Algorithm
@@ -126,7 +126,7 @@ $$
 QAOA prepares the state
 
 $$
-|\gamma, \beta\rangle = \prod_{l=1}^{p} e^{-i \beta_l \sum_j X_j} \, e^{-i \gamma_l H} \, |+\rangle^{\otimes n}
+|\gamma, \beta\rangle = \prod_{l=1}^{p} e^{-i \beta_l \sum_j X_j} e^{-i \gamma_l H} |+\rangle^{\otimes n}
 $$
 
 and minimises $\langle \gamma, \beta | H | \gamma, \beta \rangle$ with COBYLA. Results are reported with the approximation ratio
